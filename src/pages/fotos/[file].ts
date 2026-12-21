@@ -5,7 +5,8 @@ import { hasDatabase } from '../../lib/server/db';
 import type { Size } from '../../lib/server/fotos';
 
 // /fotos/12-m.webp → foto 12 de un reloj, ancho mediano. /fotos/i3-l.webp → imagen 3 del sitio (portada).
-// Cada id es inmutable: caché de un año.
+// Cada id es inmutable (los bytes nunca se editan): caché de un año. La CDN de Vercel no cachea
+// respuestas de funciones con max-age solo; necesita s-maxage, si no cada foto vuelve a Neon.
 export const GET: APIRoute = async ({ params }) => {
   const m = params.file?.match(/^(i?)(\d+)-([lms])\.webp$/);
   if (!m || !hasDatabase()) return new Response('No encontrada', { status: 404 });
@@ -16,7 +17,8 @@ export const GET: APIRoute = async ({ params }) => {
   return new Response(new Uint8Array(data), {
     headers: {
       'content-type': 'image/webp',
-      'cache-control': 'public, max-age=31536000, immutable',
+      'cache-control': 'public, max-age=31536000, s-maxage=31536000, immutable',
+      'cdn-cache-control': 'public, max-age=31536000, immutable',
     },
   });
 };

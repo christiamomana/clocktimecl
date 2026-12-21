@@ -1,4 +1,4 @@
-import { ensureSchema, hasDatabase, sql } from './db';
+import { ensureSchema, hasDatabase, sinTabla, sql } from './db';
 import type { ProcessedFoto, Size } from './fotos';
 
 // Portada de la página principal: foto y los dos textos que van bajo ella. Se guarda en `ajustes`
@@ -85,10 +85,10 @@ export async function restaurarPortada(): Promise<void> {
   if (row?.valor?.imagen_id) await db`delete from imagenes where id = ${row.valor.imagen_id}`;
 }
 
+// Sin ensureSchema, como getFotoBytes.
 export async function getImagenBytes(id: number, size: Size): Promise<Buffer | null> {
-  await ensureSchema();
   const db = sql();
   const col = { l: db`l`, m: db`m`, s: db`s` }[size];
-  const [row] = await db<{ data: Buffer }[]>`select ${col} as data from imagenes where id = ${id}`;
+  const [row] = await db<{ data: Buffer }[]>`select ${col} as data from imagenes where id = ${id}`.catch(sinTabla);
   return row?.data ?? null;
 }

@@ -82,3 +82,9 @@ export function ensureSchema(): Promise<void> {
   });
   return schemaReady;
 }
+
+/** Para lecturas que no corren ensureSchema: una tabla que aún no existe (42P01) se lee como vacía. */
+export function sinTabla(e: unknown): [] {
+  if ((e as { code?: string })?.code === '42P01') return [];
+  throw e;
+}

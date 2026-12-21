@@ -1,5 +1,5 @@
 import type postgres from 'postgres';
-import { ensureSchema, hasDatabase, sql } from './db';
+import { ensureSchema, hasDatabase, sinTabla, sql } from './db';
 import { DIM, IMG } from '../pic';
 import { processFoto, type ProcessedFoto, type Size } from './fotos';
 import { seed } from '../seed';
@@ -134,11 +134,12 @@ export async function setPortada(relojId: number, fotoId: number): Promise<void>
   });
 }
 
+// Sin ensureSchema: /fotos es la ruta más visitada y no debe correr los CREATE TABLE en cada arranque.
+// Si la tabla no existe todavía, no hay foto que servir.
 export async function getFotoBytes(id: number, size: Size): Promise<Buffer | null> {
-  await ensureSchema();
   const db = sql();
   const col = { l: db`l`, m: db`m`, s: db`s` }[size];
-  const [row] = await db<{ data: Buffer }[]>`select ${col} as data from fotos where id = ${id}`;
+  const [row] = await db<{ data: Buffer }[]>`select ${col} as data from fotos where id = ${id}`.catch(sinTabla);
   return row?.data ?? null;
 }
 
