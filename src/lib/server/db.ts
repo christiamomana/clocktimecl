@@ -17,6 +17,8 @@ export function sql(): postgres.Sql {
     max: 1,
     prepare: false, // compatible con el pooler de Neon
     idle_timeout: 20,
+    // Sin esto, cada "create table if not exists" escribe un aviso 42P07 ("already exists") en los logs.
+    onnotice: () => {},
     ssl: /localhost|127\.0\.0\.1/.test(url) ? false : 'require',
   });
   return client;
